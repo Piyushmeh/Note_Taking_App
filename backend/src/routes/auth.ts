@@ -15,7 +15,7 @@ function signToken(payload:{id:string,email:string,name?:string}) {
   return jwt.sign(payload, JWT_SECRET, { expiresIn: '7d' });
 }
 
-// Request OTP (signup/login)
+
 router.post('/request-otp', async (req, res) => {
   const { email } = req.body;
   if(!email) return res.status(400).json({ message: 'Email required' });
@@ -28,11 +28,11 @@ router.post('/request-otp', async (req, res) => {
     user.otpExpires = new Date(Date.now()+10*60*1000);
   }
   await user.save();
-  console.log('OTP for', email, otp); // in production send email
+  console.log('OTP for', email, otp);
   return res.json({ message: 'OTP sent (check server console in demo)' });
 });
 
-// Verify OTP and create account if needed
+
 router.post('/verify-otp', async (req, res) => {
   const { email, otp, name, password } = req.body;
   if(!email || !otp) return res.status(400).json({ message: 'Email and OTP required' });
@@ -41,7 +41,7 @@ router.post('/verify-otp', async (req, res) => {
   if(!user.otp || user.otp !== otp || !user.otpExpires || user.otpExpires < new Date()) {
     return res.status(400).json({ message: 'Invalid or expired OTP' });
   }
-  // clear OTP
+
   user.otp = undefined;
   user.otpExpires = null;
   if(name) user.name = name;
@@ -54,7 +54,7 @@ router.post('/verify-otp', async (req, res) => {
   return res.json({ token, user: { email: user.email, name: user.name } });
 });
 
-// Login with email + password
+
 router.post('/login', async (req, res) => {
   const { email, password } = req.body;
   if(!email || !password) return res.status(400).json({ message: 'Email and password required' });
@@ -66,7 +66,7 @@ router.post('/login', async (req, res) => {
   return res.json({ token, user: { email: user.email, name: user.name } });
 });
 
-// Google login (send id_token from client)
+
 router.post('/google', async (req, res) => {
   const { id_token } = req.body;
   if(!id_token) return res.status(400).json({ message: 'id_token required' });
